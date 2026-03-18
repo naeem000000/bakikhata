@@ -1,0 +1,2930 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>নাঈম ভূইয়া কম্পিউটার হাউস</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        /* মোবাইল মোড */
+        body.mobile-mode .container {
+            max-width: 100%;
+            padding: 5px;
+        }
+        
+        body.mobile-mode .header {
+            padding: 15px;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        body.mobile-mode .header h1 {
+            font-size: 1.5em;
+            text-align: center;
+        }
+        
+        body.mobile-mode .header-right {
+            width: 100%;
+            justify-content: space-between;
+        }
+        
+        body.mobile-mode .total-due-number {
+            padding: 10px 15px;
+            font-size: 18px;
+        }
+        
+        body.mobile-mode .customer-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        body.mobile-mode .tab-buttons {
+            flex-wrap: wrap;
+        }
+        
+        body.mobile-mode .tab-btn {
+            font-size: 14px;
+            padding: 8px;
+        }
+        
+        /* কম্পিউটার মোড */
+        body.desktop-mode .container {
+            max-width: 1400px;
+        }
+        
+        body.desktop-mode .customer-grid {
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        }
+        
+        body.desktop-mode .header h1 {
+            font-size: 2.2em;
+        }
+        
+        /* লগইন পেজ */
+        .login-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .login-box h2 {
+            color: #1e3c72;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+        
+        .login-box input {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: all 0.3s;
+        }
+        
+        .login-box input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .login-box button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+        
+        .login-box button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .login-box button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .login-links {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .login-links a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .login-links a:hover {
+            text-decoration: underline;
+        }
+        
+        .error-message {
+            color: #e53e3e;
+            margin-top: 15px;
+            display: none;
+            background: #fed7d7;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .success-message {
+            color: #48bb78;
+            margin-top: 15px;
+            display: none;
+            background: #c6f6d5;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .loading-spinner {
+            display: none;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* সার্চ বার */
+        .search-container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 50px;
+            font-size: 1.1em;
+            transition: all 0.3s;
+        }
+        
+        .search-box:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .search-stats {
+            margin-top: 10px;
+            color: #718096;
+            font-size: 0.9em;
+            text-align: right;
+        }
+        
+        /* পণ্য তালিকা মোডাল */
+        .product-list-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .product-info {
+            flex: 1;
+        }
+        
+        .product-name {
+            font-weight: 600;
+            color: #1e3c72;
+        }
+        
+        .product-price {
+            color: #48bb78;
+            font-weight: 600;
+        }
+        
+        .delete-product-btn {
+            background: #fed7d7;
+            color: #c53030;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .delete-product-btn:hover {
+            background: #feb2b2;
+        }
+        
+        .add-product-form {
+            background: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        /* ক্রস বাটন */
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #718096;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        
+        .close-btn:hover {
+            background: #f0f4ff;
+            color: #e53e3e;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .header h1 {
+            color: #1e3c72;
+            font-size: 2.2em;
+        }
+        
+        .header-right {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .total-due-container {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .total-due-number {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-size: 24px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .total-due-number:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(72, 187, 120, 0.6);
+        }
+        
+        .three-dots {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .dots-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+        
+        .dots-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+        
+        .dots-menu {
+            position: absolute;
+            right: 0;
+            top: 60px;
+            background: white;
+            min-width: 280px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1000;
+            animation: slideDown 0.3s ease;
+        }
+        
+        .dots-menu.show {
+            display: block;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .menu-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+        
+        .menu-item:hover {
+            background: #f0f4ff;
+        }
+        
+        .menu-item i {
+            font-size: 1.2em;
+            width: 25px;
+        }
+        
+        .menu-item.danger {
+            color: #e53e3e;
+        }
+        
+        .menu-item.danger:hover {
+            background: #fed7d7;
+        }
+        
+        .menu-item.logout-item {
+            color: #e53e3e;
+            border-top: 2px solid #eee;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+        
+        .menu-item.logout-item:hover {
+            background: #fed7d7;
+        }
+        
+        .account-info {
+            background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+            border-bottom: 2px solid #667eea;
+            display: block;
+        }
+        
+        .account-email {
+            font-size: 12px;
+            color: #666;
+            margin-top: 3px;
+            word-break: break-all;
+        }
+        
+        .customer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .customer-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            position: relative;
+        }
+        
+        .customer-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.2);
+        }
+        
+        .customer-name {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .badge.due {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        
+        .badge.zero {
+            background: #c6f6d5;
+            color: #276749;
+        }
+        
+        .enter-btn {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+        
+        .enter-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(72, 187, 120, 0.4);
+        }
+        
+        .detail-page {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+        }
+        
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .back-btn {
+            background: #718096;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .print-btn {
+            background: linear-gradient(135deg, #f56565 0%, #c53030 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .print-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(245, 101, 101, 0.4);
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 10px;
+        }
+        
+        .download-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(72, 187, 120, 0.4);
+        }
+        
+        .profile-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .profile-info {
+            flex: 1;
+        }
+        
+        .profile-name {
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .due-amount {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-top: 15px;
+        }
+        
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: #f8f9fa;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .tab-pane {
+            display: none;
+        }
+        
+        .tab-pane.active {
+            display: block;
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .product-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .product-item input {
+            width: 70px;
+            padding: 5px;
+            margin: 5px 0;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            margin: 5px;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #f56565 0%, #c53030 100%);
+        }
+        
+        .payment-methods {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .payment-method {
+            flex: 1;
+            min-width: 200px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            text-align: center;
+        }
+        
+        .payment-method.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .partial-input {
+            background: #fffaf0;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border: 2px solid #ed8936;
+            display: none;
+        }
+        
+        .partial-input input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.2em;
+        }
+        
+        .payment-summary {
+            background: #e2e8f0;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #cbd5e0;
+        }
+        
+        .summary-row.total {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #e53e3e;
+            border-bottom: none;
+        }
+        
+        .bills-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .bill-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        .bill-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+        
+        .bill-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .bill-date {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #1e3c72;
+        }
+        
+        .bill-total {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .bill-items {
+            margin-top: 10px;
+        }
+        
+        .bill-item-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+        
+        .bill-item-row:last-child {
+            border-bottom: none;
+        }
+        
+        .bill-item-name {
+            flex: 2;
+        }
+        
+        .bill-item-qty {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .bill-item-price {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .bill-item-total {
+            flex: 1;
+            text-align: right;
+            font-weight: 600;
+            color: #e53e3e;
+        }
+        
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border-left: 4px solid;
+        }
+        
+        .history-item.bill {
+            border-left-color: #e53e3e;
+        }
+        
+        .history-item.payment {
+            border-left-color: #48bb78;
+        }
+        
+        .history-item.partial {
+            border-left-color: #ed8936;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .warning-text {
+            color: #e53e3e;
+            font-weight: 600;
+            margin: 10px 0;
+            text-align: center;
+        }
+        
+        .customer-delete-btn {
+            background: #fed7d7;
+            color: #c53030;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        
+        .customer-delete-btn:hover {
+            background: #feb2b2;
+        }
+        
+        /* আমার কাছে পাওনা সেকশন */
+        .my-due-section {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .my-due-amount {
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+        
+        .my-due-label {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .my-due-input-group {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .my-due-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1em;
+            margin-bottom: 15px;
+        }
+        
+        .my-due-input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        
+        .my-due-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .my-due-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .my-due-list {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+        }
+        
+        .my-due-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #48bb78;
+        }
+        
+        .my-due-info {
+            flex: 1;
+        }
+        
+        .my-due-customer {
+            font-weight: 700;
+            color: #1e3c72;
+            margin-bottom: 5px;
+        }
+        
+        .my-due-details {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .my-due-amount-badge {
+            background: #48bb78;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        .my-due-pay-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            margin-left: 15px;
+            transition: all 0.3s;
+        }
+        
+        .my-due-pay-btn:hover {
+            background: #5a67d8;
+            transform: scale(1.05);
+        }
+        
+        /* A4 প্রিন্ট স্টাইল */
+        .print-slip-a4 {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            padding: 10mm 15mm 8mm 15mm;
+            background: white;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #333;
+            line-height: 1.2;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+            position: relative;
+            page-break-after: avoid;
+            page-break-inside: avoid;
+        }
+        
+        .print-slip-a4::before,
+        .print-slip-a4::after {
+            display: none !important;
+            content: none !important;
+        }
+        
+        .print-header {
+            text-align: center;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #1e3c72;
+        }
+        
+        .shop-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e3c72;
+            margin-bottom: 2px;
+        }
+        
+        .shop-phone {
+            font-size: 12px;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+        
+        .print-header h2 {
+            font-size: 16px;
+            color: #667eea;
+            margin-top: 3px;
+        }
+        
+        .print-header p {
+            font-size: 9px;
+            color: #666;
+        }
+        
+        .customer-info {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border: 1px solid #1e3c72;
+            border-radius: 5px;
+            background: #f8f9fa;
+        }
+        
+        .customer-name-large {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1e3c72;
+            margin-bottom: 3px;
+        }
+        
+        .customer-contact {
+            font-size: 10px;
+            color: #666;
+            line-height: 1.3;
+        }
+        
+        .print-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e3c72;
+            margin: 8px 0 4px 0;
+            padding-bottom: 3px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .print-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+            font-size: 8px;
+            table-layout: fixed;
+            border: 1px solid #dee2e6;
+        }
+        
+        .print-table thead {
+            display: none;
+        }
+        
+        .print-table td {
+            padding: 3px;
+            border: 1px solid #dee2e6;
+            vertical-align: middle;
+        }
+        
+        .print-table tbody tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .print-table td:nth-child(1) { width: 12%; }
+        .print-table td:nth-child(2) { width: 63%; }
+        .print-table td:nth-child(3) { width: 25%; }
+        
+        .print-table td:nth-child(1) { 
+            text-align: center; 
+            vertical-align: middle;
+            font-size: 8px;
+        }
+        .print-table td:nth-child(2) { 
+            text-align: left; 
+            vertical-align: top;
+            padding: 3px 4px;
+            font-size: 8px;
+            line-height: 1.2;
+        }
+        .print-table td:nth-child(3) { 
+            text-align: center; 
+            vertical-align: middle;
+            font-weight: 600;
+            font-size: 8px;
+        }
+        
+        .print-debit {
+            color: #e53e3e;
+        }
+        
+        .print-credit {
+            color: #48bb78;
+        }
+        
+        .current-due-box {
+            margin: 8px 0 12px 0;
+            padding: 6px;
+            background: #f0f4ff;
+            border: 2px solid #1e3c72;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .current-due-box .label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #1e3c72;
+            margin-right: 8px;
+        }
+        
+        .current-due-box .amount {
+            font-size: 16px;
+            font-weight: 700;
+            color: #e53e3e;
+        }
+        
+        .signature-box {
+            margin-top: 15px;
+            width: 150px;
+        }
+        
+        .signature-line {
+            border-bottom: 2px solid #333;
+            margin: 15px 0 3px 0;
+        }
+        
+        .signature-box p {
+            text-align: center;
+            font-size: 8px;
+            color: #666;
+        }
+        
+        .print-footer {
+            text-align: center;
+            margin-top: 8px;
+            padding-top: 4px;
+            border-top: 2px solid #e2e8f0;
+            font-size: 7px;
+            color: #999;
+        }
+        
+        .print-container {
+            display: none;
+        }
+        
+        .print-container.show {
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 9999;
+            overflow: auto;
+        }
+    </style>
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <!-- jsPDF এবং html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+    <!-- লগইন পেজ -->
+    <div class="login-page" id="loginPage">
+        <div class="login-box">
+            <h2>🔐 নাঈম বাকি বকেয়া</h2>
+            
+            <!-- লগইন ফর্ম -->
+            <div id="loginForm">
+                <input type="email" id="loginEmail" placeholder="ইমেইল *">
+                <input type="password" id="loginPassword" placeholder="পাসওয়ার্ড *">
+                <button onclick="loginWithEmail()" id="loginBtn">লগইন করুন</button>
+                
+                <div class="login-links">
+                    <a onclick="showForgotPassword()">পাসওয়ার্ড ভুলে গেছেন?</a>
+                    <a onclick="showRegister()">নতুন অ্যাকাউন্ট</a>
+                </div>
+            </div>
+            
+            <!-- রেজিস্ট্রেশন ফর্ম -->
+            <div id="registerForm" style="display: none;">
+                <input type="email" id="regEmail" placeholder="ইমেইল *">
+                <input type="password" id="regPassword" placeholder="পাসওয়ার্ড * (ন্যূনতম ৬ অক্ষর)">
+                <input type="password" id="regConfirmPassword" placeholder="পাসওয়ার্ড আবার দিন *">
+                <button onclick="registerWithEmail()" id="registerBtn">রেজিস্টার করুন</button>
+                
+                <div class="login-links">
+                    <a onclick="showLogin()">লগইন পৃষ্ঠায় ফিরুন</a>
+                </div>
+            </div>
+            
+            <!-- ফরগেট পাসওয়ার্ড ফর্ম -->
+            <div id="forgotForm" style="display: none;">
+                <input type="email" id="forgotEmail" placeholder="আপনার ইমেইল *">
+                <button onclick="resetPassword()" id="resetBtn">পাসওয়ার্ড রিসেট লিংক পাঠান</button>
+                
+                <div class="login-links">
+                    <a onclick="showLogin()">লগইন পৃষ্ঠায় ফিরুন</a>
+                </div>
+            </div>
+            
+            <div id="loginLoading" class="loading-spinner"></div>
+            <div class="error-message" id="loginError"></div>
+            <div class="success-message" id="loginSuccess"></div>
+        </div>
+    </div>
+
+    <div class="container" id="mainContainer" style="display: none;">
+        <!-- Main Page -->
+        <div id="mainPage">
+            <div class="header">
+                <h1>📊 নাঈম ভূইয়া কম্পিউটার হাউস</h1>
+                <div class="header-right">
+                    <div class="total-due-container">
+                        <div class="total-due-number" onclick="toggleTotalDue()">
+                            <span id="totalDueAmount">০</span> টাকা
+                        </div>
+                    </div>
+                    
+                    <div class="three-dots">
+                        <button class="dots-button" onclick="toggleMenu(event)">⋮</button>
+                        <div class="dots-menu" id="dotsMenu">
+                            <!-- অ্যাকাউন্ট তথ্য -->
+                            <div class="menu-item account-info" style="cursor: default;">
+                                <div style="display: flex; align-items: center; gap: 10px; width: 100%;">
+                                    <i>👤</i>
+                                    <div style="flex: 1;">
+                                        <div style="font-weight: 600; color: #1e3c72;">আমার অ্যাকাউন্ট</div>
+                                        <div class="account-email" id="menuUserEmail"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="menu-item" onclick="showCustomerModal(); closeMenu();">
+                                <i>👥</i> নতুন কাস্টমার
+                            </div>
+                            <div class="menu-item" onclick="showProductListModal(); closeMenu();">
+                                <i>📦</i> পণ্য তালিকা
+                            </div>
+                            <div class="menu-item" onclick="showMyDueModal(); closeMenu();">
+                                <i>💰</i> আমার কাছে পাওনা
+                            </div>
+                            <div class="menu-item" onclick="toggleMode(); closeMenu();">
+                                <i>📱</i> <span id="modeText">মোবাইল মোড</span>
+                            </div>
+                            <div class="menu-item" onclick="exportData(); closeMenu();">
+                                <i>📥</i> ব্যাকআপ নিন
+                            </div>
+                            <div class="menu-item" onclick="importData(); closeMenu();">
+                                <i>📤</i> ব্যাকআপ রিস্টোর
+                            </div>
+                            <div class="menu-item danger" onclick="showResetModal(); closeMenu();">
+                                <i>🔄</i> অ্যাপ রিসেট
+                            </div>
+                            <!-- লগআউট বাটন -->
+                            <div class="menu-item logout-item" onclick="logout(); closeMenu();">
+                                <i>🚪</i> লগআউট
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- সার্চ বার -->
+            <div class="search-container">
+                <input type="text" class="search-box" id="searchBox" placeholder="🔍 কাস্টমার খুঁজুন..." onkeyup="searchCustomers()">
+                <div class="search-stats" id="searchStats">মোট কাস্টমার: <span id="totalCustomers">০</span> | দেখাচ্ছে: <span id="shownCustomers">০</span></div>
+            </div>
+            
+            <div id="dataLoading" class="loading-spinner" style="display: none;"></div>
+            <div class="customer-grid" id="customerGrid"></div>
+        </div>
+        
+        <!-- Detail Page -->
+        <div id="detailPage" class="detail-page">
+            <div class="detail-header">
+                <div class="header-left">
+                    <h2 id="detailCustomerName">কাস্টমার বিবরণ</h2>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="download-btn" onclick="downloadPDF()">
+                        <span>📥</span> পিডিএফ ডাউনলোড
+                    </button>
+                    <button class="back-btn" onclick="goBack()">← মূল পৃষ্ঠা</button>
+                </div>
+            </div>
+            
+            <div class="profile-box">
+                <div class="profile-info">
+                    <div class="profile-name" id="profileName"></div>
+                    <div id="profilePhone"></div>
+                    <div id="profileAddress"></div>
+                    <div class="due-amount" id="profileDue">০ টাকা</div>
+                </div>
+            </div>
+            
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="switchTab('newBill')">➕ নতুন বাকি</button>
+                <button class="tab-btn" onclick="switchTab('payment')">💰 পরিশোধ</button>
+                <button class="tab-btn" onclick="switchTab('bills')">📋 বিলের তালিকা</button>
+                <button class="tab-btn" onclick="switchTab('history')">📜 ইতিহাস</button>
+            </div>
+            
+            <!-- New Bill Tab -->
+            <div class="tab-pane active" id="newBillTab">
+                <h3>নতুন বাকি যোগ করুন</h3>
+                <input type="date" id="billDate" style="width: 100%; padding: 10px; margin: 10px 0;">
+                
+                <div class="product-grid" id="detailProductGrid"></div>
+                
+                <table style="width:100%; margin:20px 0; border-collapse:collapse;">
+                    <thead>
+                        <tr style="background:#f8f9fa;">
+                            <th style="padding:10px; text-align:left;">পণ্য</th>
+                            <th style="padding:10px;">পরিমাণ</th>
+                            <th style="padding:10px;">মূল্য</th>
+                            <th style="padding:10px;">মোট</th>
+                            <th style="padding:10px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="detailBillItems"></tbody>
+                </table>
+                
+                <div style="text-align:right; font-size:1.3em; font-weight:700; margin:20px 0; padding:15px; background:#f8f9fa; border-radius:10px;" id="detailTotalAmount">
+                    মোট: ০ টাকা
+                </div>
+                
+                <button class="btn" onclick="saveDetailBill()" style="width:100%;">বাকি সংরক্ষণ করুন</button>
+            </div>
+            
+            <!-- Payment Tab -->
+            <div class="tab-pane" id="paymentTab">
+                <h3>বাকি পরিশোধ</h3>
+                
+                <div class="payment-methods">
+                    <div class="payment-method full active" onclick="selectMethod('full')">
+                        <div style="font-size:32px; margin-bottom:10px;">💰</div>
+                        <div style="font-weight:600;">সম্পূর্ণ পরিশোধ</div>
+                    </div>
+                    <div class="payment-method partial" onclick="selectMethod('partial')">
+                        <div style="font-size:32px; margin-bottom:10px;">🔄</div>
+                        <div style="font-weight:600;">আংশিক পরিশোধ</div>
+                    </div>
+                </div>
+                
+                <div id="partialInput" class="partial-input">
+                    <input type="number" id="partialAmount" placeholder="কত টাকা পরিশোধ করবেন?" min="0" step="1">
+                    <div style="margin-top:10px; color:#718096;">সর্বোচ্চ: <span id="maxPartialAmount">০</span> টাকা</div>
+                </div>
+                
+                <div class="payment-summary">
+                    <div class="summary-row total">
+                        <span>মোট বাকি:</span>
+                        <span id="sumTotalDue">০ টাকা</span>
+                    </div>
+                    <div class="summary-row" id="remainingRow">
+                        <span>পরিশোধের পর বাকি:</span>
+                        <span id="sumRemaining">০ টাকা</span>
+                    </div>
+                </div>
+                
+                <button class="btn btn-success" id="payButton" onclick="processPayment()" style="width:100%;">সম্পূর্ণ পরিশোধ করুন</button>
+            </div>
+            
+            <!-- Bills Tab -->
+            <div class="tab-pane" id="billsTab">
+                <h3>📋 বিলের তালিকা (তারিখ সহ)</h3>
+                <div class="bills-list" id="billsList"></div>
+            </div>
+            
+            <!-- History Tab -->
+            <div class="tab-pane" id="historyTab">
+                <h3>📜 লেনদেনের ইতিহাস</h3>
+                <div class="history-list" id="transactionHistory"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Print Container (Hidden) - PDF জেনারেশনের জন্য -->
+    <div style="position: absolute; left: -9999px; top: 0;">
+        <div id="pdfContainer" class="print-slip-a4"></div>
+    </div>
+    
+    <!-- পণ্য তালিকা মোডাল -->
+    <div class="modal" id="productListModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📦 পণ্য তালিকা</h2>
+                <button class="close-btn" onclick="closeModal('productListModal')">✖</button>
+            </div>
+            
+            <div class="add-product-form">
+                <h3 style="margin-bottom:15px;">নতুন পণ্য যোগ করুন</h3>
+                <input type="text" id="modalProductName" placeholder="পণ্যের নাম *" style="width:100%; padding:10px; margin:10px 0; border:2px solid #ddd; border-radius:8px;">
+                <input type="number" id="modalProductPrice" placeholder="মূল্য *" style="width:100%; padding:10px; margin:10px 0; border:2px solid #ddd; border-radius:8px;">
+                <button class="btn" onclick="addProductFromList()" style="width:100%;">পণ্য যোগ করুন</button>
+            </div>
+            
+            <div id="productListContainer"></div>
+        </div>
+    </div>
+    
+    <!-- My Due Modal -->
+    <div class="modal" id="myDueModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💰 আমার কাছে পাওনা</h2>
+                <button class="close-btn" onclick="closeModal('myDueModal')">✖</button>
+            </div>
+            
+            <div class="my-due-section">
+                <div>
+                    <div class="my-due-label">মোট পাওনা</div>
+                    <div class="my-due-amount" id="myDueAmount">০ টাকা</div>
+                </div>
+            </div>
+            
+            <div class="my-due-input-group">
+                <h3 style="margin-bottom:15px;">নতুন পাওনা যোগ করুন</h3>
+                <input type="text" id="myDueCustomer" class="my-due-input" placeholder="নাম *" required>
+                <input type="number" id="myDueAmountInput" class="my-due-input" placeholder="কত টাকা পাওনা? *" min="0" step="1" required>
+                <textarea id="myDueDescription" class="my-due-input" placeholder="কিসের টাকা? (বিবরণ) *" rows="2" required></textarea>
+                <button class="my-due-btn" onclick="addMyDue()">পাওনা যোগ করুন</button>
+            </div>
+            
+            <div class="my-due-list">
+                <h3 style="margin-bottom:15px;">পাওনার তালিকা</h3>
+                <div id="myDueList"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pay Due Modal -->
+    <div class="modal" id="payDueModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💰 পাওনা পরিশোধ</h2>
+                <button class="close-btn" onclick="closeModal('payDueModal')">✖</button>
+            </div>
+            
+            <div id="payDueDetails" style="margin-bottom:20px; padding:15px; background:#f8f9fa; border-radius:10px;"></div>
+            
+            <div class="my-due-input-group">
+                <input type="number" id="payDueAmount" class="my-due-input" placeholder="কত টাকা পরিশোধ করছেন? *" min="0" step="1" required>
+                <button class="my-due-btn" onclick="confirmPayDue()">পরিশোধ নিশ্চিত করুন</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Customer Modal -->
+    <div class="modal" id="customerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>নতুন কাস্টমার</h2>
+                <button class="close-btn" onclick="closeModal('customerModal')">✖</button>
+            </div>
+            <input type="text" id="modalCustomerName" placeholder="নাম *" style="width:100%; padding:10px; margin:10px 0; border:2px solid #ddd; border-radius:8px;">
+            <input type="text" id="modalCustomerPhone" placeholder="মোবাইল" style="width:100%; padding:10px; margin:10px 0; border:2px solid #ddd; border-radius:8px;">
+            <textarea id="modalCustomerAddress" placeholder="ঠিকানা" style="width:100%; padding:10px; margin:10px 0; border:2px solid #ddd; border-radius:8px;" rows="3"></textarea>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button class="btn" onclick="addCustomer()" style="flex:1;">সংরক্ষণ</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Reset Confirm Modal -->
+    <div class="modal" id="resetModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="color:#e53e3e;">⚠️ সতর্কতা</h2>
+                <button class="close-btn" onclick="closeModal('resetModal')">✖</button>
+            </div>
+            <p style="text-align:center; margin-bottom:20px;">আপনি কি পুরো অ্যাপ রিসেট করতে চান?<br>সব কাস্টমার, পণ্য ও লেনদেন মুছে যাবে!</p>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button class="btn btn-danger" onclick="resetApp()" style="flex:1;">হ্যাঁ, রিসেট</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Import Modal -->
+    <div class="modal" id="importModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>ব্যাকআপ রিস্টোর</h2>
+                <button class="close-btn" onclick="closeModal('importModal')">✖</button>
+            </div>
+            <input type="file" id="importFile" accept=".json" style="width:100%; padding:10px; margin:10px 0; border:2px solid #ddd; border-radius:8px;">
+            <div class="warning-text">সতর্কতা: বিদ্যমান ডাটা ওভাররাইট হবে!</div>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button class="btn" onclick="importDataFromFile()" style="flex:1;">রিস্টোর</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Delete Customer Confirmation Modal -->
+    <div class="modal" id="deleteCustomerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="color:#e53e3e;">⚠️ কাস্টমার মুছে ফেলুন</h2>
+                <button class="close-btn" onclick="closeModal('deleteCustomerModal')">✖</button>
+            </div>
+            <p style="text-align:center; margin-bottom:20px;" id="deleteCustomerName"></p>
+            <p style="text-align:center; margin-bottom:20px;">এই কাস্টমারের সকল লেনদেন ইতিহাস মুছে যাবে!</p>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button class="btn btn-danger" onclick="confirmDeleteCustomer()" style="flex:1;">হ্যাঁ, মুছে ফেলুন</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ==================== Firebase কনফিগারেশন ====================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCkB8AIHcW8mgL5wIBMvUNPV3zofGR0iHg",
+            authDomain: "naeem-57898.firebaseapp.com",
+            databaseURL: "https://naeem-57898-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "naeem-57898",
+            storageBucket: "naeem-57898.firebasestorage.app",
+            messagingSenderId: "179635190005",
+            appId: "1:179635190005:web:28b809b741718adc10edbc",
+            measurementId: "G-SWS9W48BXQ"
+        };
+
+        // Firebase Initialize
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const database = firebase.database();
+
+        // ==================== গ্লোবাল ভেরিয়েবল ====================
+        let customers = [];
+        let products = [];
+        let transactions = [];
+        let myDueList = [];
+        let currentBillItems = [];
+        let currentCustomerId = null;
+        let paymentMethod = 'full';
+        let customerToDelete = null;
+        let selectedDueId = null;
+        let currentMode = localStorage.getItem('naium_mode') || 'desktop';
+        let currentUserId = null;
+        
+        // ডাটা লোড সম্পূর্ণ হয়েছে কিনা ট্র্যাক করার জন্য
+        let dataLoaded = {
+            customers: false,
+            products: false,
+            transactions: false,
+            myDueList: false
+        };
+
+        // ==================== ইউজার ইন্টারফেস কন্ট্রোল ====================
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('forgotForm').style.display = 'none';
+        }
+        
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+            document.getElementById('forgotForm').style.display = 'none';
+        }
+        
+        function showForgotPassword() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('forgotForm').style.display = 'block';
+        }
+
+        // ==================== অথ স্টেট পর্যবেক্ষণ ====================
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                currentUserId = user.uid;
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('mainContainer').style.display = 'block';
+                document.getElementById('menuUserEmail').textContent = user.email;
+                loadUserData();
+            } else {
+                currentUserId = null;
+                document.getElementById('loginPage').style.display = 'flex';
+                document.getElementById('mainContainer').style.display = 'none';
+                showLogin();
+            }
+        });
+
+        // ==================== লগইন ফাংশন ====================
+        function loginWithEmail() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password) {
+                showError('loginError', 'ইমেইল ও পাসওয়ার্ড দিন');
+                return;
+            }
+            
+            setLoading(true);
+            
+            auth.signInWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    setLoading(false);
+                    showSuccess('loginSuccess', 'লগইন সফল হয়েছে');
+                })
+                .catch((error) => {
+                    setLoading(false);
+                    let errorMessage = 'লগইন ব্যর্থ হয়েছে';
+                    if (error.code === 'auth/user-not-found') {
+                        errorMessage = 'এই ইমেইলে কোনো অ্যাকাউন্ট নেই';
+                    } else if (error.code === 'auth/wrong-password') {
+                        errorMessage = 'ভুল পাসওয়ার্ড';
+                    } else if (error.code === 'auth/invalid-email') {
+                        errorMessage = 'ভুল ইমেইল ফরম্যাট';
+                    } else if (error.code === 'auth/too-many-requests') {
+                        errorMessage = 'অনেকবার ভুল চেষ্টা। পরে আবার চেষ্টা করুন';
+                    }
+                    showError('loginError', errorMessage);
+                });
+        }
+
+        function registerWithEmail() {
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            
+            if (!email || !password || !confirmPassword) {
+                showError('loginError', 'সব ফিল্ড পূরণ করুন');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showError('loginError', 'পাসওয়ার্ড ন্যূনতম ৬ অক্ষরের হতে হবে');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showError('loginError', 'পাসওয়ার্ড মিলছে না');
+                return;
+            }
+            
+            setLoading(true);
+            
+            auth.createUserWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    setLoading(false);
+                    showSuccess('loginSuccess', 'রেজিস্ট্রেশন সফল হয়েছে');
+                    showLogin();
+                })
+                .catch((error) => {
+                    setLoading(false);
+                    let errorMessage = 'রেজিস্ট্রেশন ব্যর্থ হয়েছে';
+                    if (error.code === 'auth/email-already-in-use') {
+                        errorMessage = 'এই ইমেইল already ব্যবহৃত হচ্ছে';
+                    } else if (error.code === 'auth/invalid-email') {
+                        errorMessage = 'ভুল ইমেইল ফরম্যাট';
+                    }
+                    showError('loginError', errorMessage);
+                });
+        }
+
+        function resetPassword() {
+            const email = document.getElementById('forgotEmail').value;
+            
+            if (!email) {
+                showError('loginError', 'ইমেইল দিন');
+                return;
+            }
+            
+            setLoading(true);
+            
+            auth.sendPasswordResetEmail(email)
+                .then(() => {
+                    setLoading(false);
+                    showSuccess('loginSuccess', 'পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে। আপনার ইমেইল চেক করুন।');
+                    showLogin();
+                })
+                .catch((error) => {
+                    setLoading(false);
+                    let errorMessage = 'পাসওয়ার্ড রিসেট ব্যর্থ হয়েছে';
+                    if (error.code === 'auth/user-not-found') {
+                        errorMessage = 'এই ইমেইলে কোনো অ্যাকাউন্ট নেই';
+                    } else if (error.code === 'auth/invalid-email') {
+                        errorMessage = 'ভুল ইমেইল ফরম্যাট';
+                    }
+                    showError('loginError', errorMessage);
+                });
+        }
+
+        function logout() {
+            auth.signOut();
+        }
+
+        function setLoading(isLoading) {
+            const spinner = document.getElementById('loginLoading');
+            const loginBtn = document.getElementById('loginBtn');
+            const registerBtn = document.getElementById('registerBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            
+            if (isLoading) {
+                spinner.style.display = 'block';
+                if (loginBtn) loginBtn.disabled = true;
+                if (registerBtn) registerBtn.disabled = true;
+                if (resetBtn) resetBtn.disabled = true;
+            } else {
+                spinner.style.display = 'none';
+                if (loginBtn) loginBtn.disabled = false;
+                if (registerBtn) registerBtn.disabled = false;
+                if (resetBtn) resetBtn.disabled = false;
+            }
+        }
+
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.style.display = 'block';
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 3000);
+        }
+
+        function showSuccess(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.style.display = 'block';
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 3000);
+        }
+
+        // ==================== ইউজার ডাটা লোড ====================
+        function loadUserData() {
+            if (!currentUserId) return;
+            
+            document.getElementById('dataLoading').style.display = 'block';
+            
+            // ডাটা লোড স্টেট রিসেট
+            dataLoaded = {
+                customers: false,
+                products: false,
+                transactions: false,
+                myDueList: false
+            };
+            
+            // কাস্টমার ডাটা লোড
+            database.ref(`users/${currentUserId}/customers`).once('value', (snapshot) => {
+                customers = snapshot.val() || [];
+                dataLoaded.customers = true;
+                checkAllDataLoaded();
+            });
+            
+            // পণ্য ডাটা লোড
+            database.ref(`users/${currentUserId}/products`).once('value', (snapshot) => {
+                products = snapshot.val() || [];
+                dataLoaded.products = true;
+                checkAllDataLoaded();
+            });
+            
+            // লেনদেন ডাটা লোড
+            database.ref(`users/${currentUserId}/transactions`).once('value', (snapshot) => {
+                transactions = snapshot.val() || [];
+                dataLoaded.transactions = true;
+                checkAllDataLoaded();
+            });
+            
+            // আমার কাছে পাওনা ডাটা লোড
+            database.ref(`users/${currentUserId}/myDueList`).once('value', (snapshot) => {
+                myDueList = snapshot.val() || [];
+                dataLoaded.myDueList = true;
+                checkAllDataLoaded();
+            });
+        }
+        
+        // সব ডাটা লোড সম্পূর্ণ হয়েছে কিনা চেক করে
+        function checkAllDataLoaded() {
+            if (dataLoaded.customers && dataLoaded.products && dataLoaded.transactions && dataLoaded.myDueList) {
+                // সব ডাটা লোড শেষ - এখন UI আপডেট করুন
+                renderCustomerGrid();
+                renderProductGrid();
+                updateTotalDue();
+                updateMyDueTotal();
+                document.getElementById('billDate').value = getCurrentDate();
+                applyMode();
+                document.getElementById('dataLoading').style.display = 'none';
+            }
+        }
+
+        // ==================== ডাটা সেভ ফাংশন ====================
+        function saveCustomers() {
+            if (currentUserId) {
+                database.ref(`users/${currentUserId}/customers`).set(customers);
+                // সেভ করার পর সাথে সাথে UI আপডেট
+                renderCustomerGrid();
+                updateTotalDue();
+            }
+        }
+        
+        function saveProducts() {
+            if (currentUserId) {
+                database.ref(`users/${currentUserId}/products`).set(products);
+                renderProductGrid();
+            }
+        }
+        
+        function saveTransactions() {
+            if (currentUserId) {
+                database.ref(`users/${currentUserId}/transactions`).set(transactions);
+                // ট্রানজেকশন সেভ করার পর সাথে সাথে UI আপডেট
+                renderCustomerGrid();
+                updateTotalDue();
+                if (currentCustomerId) {
+                    updateDisplay();
+                    loadBillsList();
+                    loadTransactions();
+                }
+            }
+        }
+        
+        function saveMyDueList() {
+            if (currentUserId) {
+                database.ref(`users/${currentUserId}/myDueList`).set(myDueList);
+            }
+        }
+
+        // ==================== মোড টগল ====================
+        function toggleMode() {
+            if (currentMode === 'desktop') {
+                currentMode = 'mobile';
+                document.getElementById('modeText').textContent = 'কম্পিউটার মোড';
+            } else {
+                currentMode = 'desktop';
+                document.getElementById('modeText').textContent = 'মোবাইল মোড';
+            }
+            localStorage.setItem('naium_mode', currentMode);
+            applyMode();
+        }
+        
+        function applyMode() {
+            const body = document.body;
+            body.classList.remove('mobile-mode', 'desktop-mode');
+            body.classList.add(currentMode + '-mode');
+            
+            if (currentMode === 'mobile') {
+                document.getElementById('modeText').textContent = 'কম্পিউটার মোড';
+            } else {
+                document.getElementById('modeText').textContent = 'মোবাইল মোড';
+            }
+        }
+
+        // ==================== সার্চ ফাংশন ====================
+        function searchCustomers() {
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+            const cards = document.querySelectorAll('.customer-card');
+            let shown = 0;
+            
+            cards.forEach(card => {
+                const name = card.querySelector('.customer-name').textContent.toLowerCase();
+                const phone = card.querySelector('div:nth-child(2)').textContent.toLowerCase();
+                const address = card.querySelector('div:nth-child(3)').textContent.toLowerCase();
+                
+                if (name.includes(searchTerm) || phone.includes(searchTerm) || address.includes(searchTerm)) {
+                    card.style.display = 'block';
+                    shown++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            document.getElementById('shownCustomers').textContent = shown;
+        }
+        
+        function updateSearchStats() {
+            document.getElementById('totalCustomers').textContent = customers.length;
+            document.getElementById('shownCustomers').textContent = customers.length;
+        }
+
+        // ==================== তারিখ ফরম্যাট ফাংশন ====================
+        function getCurrentDate() {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+        
+        function formatDateForDisplay(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length === 3) {
+                return `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+            return dateStr;
+        }
+
+        // ==================== থ্রি ডটস মেনু ====================
+        function toggleMenu(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('dotsMenu');
+            menu.classList.toggle('show');
+        }
+        
+        function closeMenu() {
+            document.getElementById('dotsMenu').classList.remove('show');
+        }
+        
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('dotsMenu');
+            const button = document.querySelector('.dots-button');
+            
+            if (menu.classList.contains('show') && 
+                !menu.contains(event.target) && 
+                !button.contains(event.target)) {
+                menu.classList.remove('show');
+            }
+        });
+
+        // ==================== পণ্য তালিকা মোডাল ====================
+        function showProductListModal() {
+            loadProductList();
+            document.getElementById('productListModal').classList.add('show');
+        }
+        
+        function loadProductList() {
+            const container = document.getElementById('productListContainer');
+            
+            if (products.length === 0) {
+                container.innerHTML = '<p style="text-align:center; padding:20px; color:#666;">কোন পণ্য নেই। নতুন পণ্য যোগ করুন।</p>';
+                return;
+            }
+            
+            let html = '<h3 style="margin:20px 0 15px 0;">পণ্যের তালিকা</h3>';
+            products.forEach(p => {
+                html += `
+                    <div class="product-list-item">
+                        <div class="product-info">
+                            <span class="product-name">${p.name}</span><br>
+                            <span class="product-price">${p.price} টাকা</span>
+                        </div>
+                        <button class="delete-product-btn" onclick="deleteProductFromList(${p.id})">ডিলিট</button>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        function addProductFromList() {
+            const name = document.getElementById('modalProductName').value;
+            const price = parseFloat(document.getElementById('modalProductPrice').value);
+            
+            if (!name || !price) {
+                alert('পণ্যের নাম ও মূল্য দিন');
+                return;
+            }
+            
+            products.push({
+                id: Date.now(),
+                name,
+                price
+            });
+            
+            saveProducts();
+            
+            document.getElementById('modalProductName').value = '';
+            document.getElementById('modalProductPrice').value = '';
+            
+            loadProductList();
+            renderProductGrid();
+            alert('✅ পণ্য যোগ করা হয়েছে');
+        }
+        
+        function deleteProductFromList(productId) {
+            if (confirm('পণ্যটি মুছে ফেলতে চান?')) {
+                products = products.filter(p => p.id !== productId);
+                saveProducts();
+                loadProductList();
+                renderProductGrid();
+                alert('✅ পণ্য মুছে ফেলা হয়েছে');
+            }
+        }
+
+        // ==================== আমার কাছে পাওনা ফাংশন ====================
+        function showMyDueModal() {
+            loadMyDueList();
+            document.getElementById('myDueModal').classList.add('show');
+        }
+        
+        function updateMyDueTotal() {
+            const total = calculateMyDueTotal();
+            document.getElementById('myDueAmount').textContent = total + ' টাকা';
+        }
+        
+        function calculateMyDueTotal() {
+            return myDueList.reduce((sum, item) => sum + item.amount, 0);
+        }
+        
+        function addMyDue() {
+            const customerName = document.getElementById('myDueCustomer').value.trim();
+            const amount = parseFloat(document.getElementById('myDueAmountInput').value);
+            const description = document.getElementById('myDueDescription').value.trim();
+            
+            if (!customerName) {
+                alert('নাম দিন');
+                return;
+            }
+            
+            if (!amount || amount <= 0) {
+                alert('সঠিক পরিমাণ দিন');
+                return;
+            }
+            
+            if (!description) {
+                alert('বিবরণ দিন');
+                return;
+            }
+            
+            const newDue = {
+                id: Date.now(),
+                customerName: customerName,
+                amount: amount,
+                description: description,
+                date: getCurrentDate(),
+                time: new Date().toLocaleTimeString(),
+                status: 'pending'
+            };
+            
+            myDueList.push(newDue);
+            saveMyDueList();
+            
+            document.getElementById('myDueCustomer').value = '';
+            document.getElementById('myDueAmountInput').value = '';
+            document.getElementById('myDueDescription').value = '';
+            
+            updateMyDueTotal();
+            loadMyDueList();
+            alert('✅ পাওনা যোগ করা হয়েছে');
+        }
+        
+        function loadMyDueList() {
+            const listDiv = document.getElementById('myDueList');
+            
+            if (myDueList.length === 0) {
+                listDiv.innerHTML = '<p style="text-align:center; padding:20px; color:#666;">কোন পাওনা নেই</p>';
+                return;
+            }
+            
+            const sortedList = [...myDueList].sort((a, b) => 
+                new Date(b.date + ' ' + (b.time || '')) - new Date(a.date + ' ' + (a.time || ''))
+            );
+            
+            let html = '';
+            sortedList.forEach(item => {
+                html += `
+                    <div class="my-due-item">
+                        <div class="my-due-info">
+                            <div class="my-due-customer">${item.customerName}</div>
+                            <div class="my-due-details">
+                                <span>📅 ${formatDateForDisplay(item.date)}</span>
+                                <span>📝 ${item.description}</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center;">
+                            <span class="my-due-amount-badge">${item.amount} টাকা</span>
+                            <button class="my-due-pay-btn" onclick="showPayDueModal(${item.id})">পরিশোধ</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            listDiv.innerHTML = html;
+        }
+        
+        function showPayDueModal(id) {
+            selectedDueId = id;
+            const due = myDueList.find(item => item.id === id);
+            
+            if (!due) return;
+            
+            const detailsDiv = document.getElementById('payDueDetails');
+            detailsDiv.innerHTML = `
+                <p><strong>নাম:</strong> ${due.customerName}</p>
+                <p><strong>পাওনার পরিমাণ:</strong> ${due.amount} টাকা</p>
+                <p><strong>বিবরণ:</strong> ${due.description}</p>
+                <p><strong>তারিখ:</strong> ${formatDateForDisplay(due.date)}</p>
+            `;
+            
+            document.getElementById('payDueAmount').value = due.amount;
+            document.getElementById('payDueModal').classList.add('show');
+        }
+        
+        function confirmPayDue() {
+            const paymentAmount = parseFloat(document.getElementById('payDueAmount').value);
+            const due = myDueList.find(item => item.id === selectedDueId);
+            
+            if (!due) return;
+            
+            if (!paymentAmount || paymentAmount <= 0) {
+                alert('সঠিক পরিমাণ দিন');
+                return;
+            }
+            
+            if (paymentAmount > due.amount) {
+                alert(`সর্বোচ্চ ${due.amount} টাকা পরিশোধ করতে পারবেন`);
+                return;
+            }
+            
+            const remainingAmount = due.amount - paymentAmount;
+            
+            if (remainingAmount === 0) {
+                myDueList = myDueList.filter(item => item.id !== selectedDueId);
+            } else {
+                due.amount = remainingAmount;
+            }
+            
+            saveMyDueList();
+            
+            updateMyDueTotal();
+            loadMyDueList();
+            closeModal('payDueModal');
+            
+            if (remainingAmount === 0) {
+                alert(`✅ ${paymentAmount} টাকা সম্পূর্ণ পরিশোধ সফল`);
+            } else {
+                alert(`✅ ${paymentAmount} টাকা পরিশোধ সফল। বাকি: ${remainingAmount} টাকা`);
+            }
+        }
+
+        // ==================== টোটাল বাকি আপডেট ====================
+        function updateTotalDue() {
+            const total = calculateTotalDue();
+            document.getElementById('totalDueAmount').textContent = total;
+        }
+        
+        function calculateTotalDue() {
+            let total = 0;
+            customers.forEach(customer => {
+                total += calculateCustomerDue(customer.id);
+            });
+            return total;
+        }
+        
+        function calculateCustomerDue(customerId) {
+            let due = 0;
+            
+            // বিল যোগ করা
+            const customerBills = transactions.filter(t => t.customerId == customerId && t.type === 'bill');
+            customerBills.forEach(bill => {
+                due += bill.amount;
+            });
+            
+            // পেমেন্ট বাদ দেওয়া
+            const customerPayments = transactions.filter(t => t.customerId == customerId && (t.type === 'payment' || t.type === 'partial'));
+            customerPayments.forEach(payment => {
+                due -= payment.amount;
+            });
+            
+            // নেগেটিভ না হয়ে শূন্য দেখানো
+            return Math.max(0, due);
+        }
+
+        // ==================== কাস্টমার গ্রিড ====================
+        function renderCustomerGrid() {
+            const grid = document.getElementById('customerGrid');
+            grid.innerHTML = '';
+            
+            // কাস্টমারদের বাকির পরিমাণ সহ একটি অ্যারে তৈরি করা
+            const customersWithDue = customers.map(customer => ({
+                ...customer,
+                due: calculateCustomerDue(customer.id)
+            }));
+            
+            // বাকির পরিমাণ অনুযায়ী সাজানো (সবচেয়ে বেশি বাকি যার সে আগে)
+            customersWithDue.sort((a, b) => b.due - a.due);
+            
+            // সাজানো লিস্ট দেখানো
+            customersWithDue.forEach(customer => {
+                const badgeClass = customer.due > 0 ? 'due' : 'zero';
+                
+                const card = document.createElement('div');
+                card.className = 'customer-card';
+                card.ondblclick = () => showCustomerDetail(customer.id);
+                card.innerHTML = `
+                    <div class="customer-name">
+                        ${customer.name}
+                        <span class="badge ${badgeClass}">${customer.due} টাকা</span>
+                    </div>
+                    <div>📞 ${customer.phone || 'নম্বর নেই'}</div>
+                    <div>📍 ${customer.address || 'ঠিকানা নেই'}</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                        <button class="enter-btn" onclick="event.stopPropagation(); showCustomerDetail(${customer.id})">🔑 প্রবেশ</button>
+                        <button class="customer-delete-btn" onclick="event.stopPropagation(); showDeleteConfirmation(${customer.id}, '${customer.name}')">🗑️</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            
+            updateTotalDue();
+            updateSearchStats();
+        }
+
+        // ==================== কাস্টমার ডিটেইল দেখান ====================
+        function showCustomerDetail(id) {
+            currentCustomerId = id;
+            const customer = customers.find(c => c.id == id);
+            
+            document.getElementById('detailCustomerName').textContent = customer.name;
+            document.getElementById('profileName').textContent = customer.name;
+            document.getElementById('profilePhone').textContent = '📞 ' + (customer.phone || 'নম্বর নেই');
+            document.getElementById('profileAddress').textContent = '📍 ' + (customer.address || 'ঠিকানা নেই');
+            
+            updateDisplay();
+            loadBillsList();
+            loadTransactions();
+            
+            document.getElementById('mainPage').style.display = 'none';
+            document.getElementById('detailPage').style.display = 'block';
+            
+            history.pushState({page: 'detail'}, null, location.href);
+        }
+
+        // ==================== পেছনে ফিরে যান ====================
+        function goBack() {
+            document.getElementById('mainPage').style.display = 'block';
+            document.getElementById('detailPage').style.display = 'none';
+            renderCustomerGrid();
+            history.pushState({page: 'main'}, null, location.href);
+        }
+
+        // ==================== বিলের তালিকা লোড ====================
+        function loadBillsList() {
+            const billsList = document.getElementById('billsList');
+            const customerBills = transactions
+                .filter(t => t.customerId == currentCustomerId && t.type === 'bill')
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (customerBills.length === 0) {
+                billsList.innerHTML = '<p style="text-align:center; padding:20px;">কোন বিল নেই</p>';
+                return;
+            }
+            
+            let html = '';
+            customerBills.forEach(bill => {
+                html += `
+                    <div class="bill-card">
+                        <div class="bill-header">
+                            <span class="bill-date">📅 ${formatDateForDisplay(bill.date)}</span>
+                            <span class="bill-total">মোট: ${bill.amount} টাকা</span>
+                        </div>
+                        <div class="bill-items">
+                            <div class="bill-item-row" style="font-weight:600; background:#f8f9fa; padding:8px 0;">
+                                <span class="bill-item-name">পণ্যের নাম</span>
+                                <span class="bill-item-qty">পরিমাণ</span>
+                                <span class="bill-item-price">মূল্য</span>
+                                <span class="bill-item-total">মোট</span>
+                            </div>
+                `;
+                
+                if (bill.items) {
+                    bill.items.forEach(item => {
+                        html += `
+                            <div class="bill-item-row">
+                                <span class="bill-item-name">${item.name}</span>
+                                <span class="bill-item-qty">${item.quantity}</span>
+                                <span class="bill-item-price">${item.price} টাকা</span>
+                                <span class="bill-item-total">${item.total} টাকা</span>
+                            </div>
+                        `;
+                    });
+                }
+                
+                html += `</div></div>`;
+            });
+            
+            billsList.innerHTML = html;
+        }
+
+        // ==================== সব ডিসপ্লে আপডেট ====================
+        function updateDisplay() {
+            const totalDue = calculateCustomerDue(currentCustomerId);
+            
+            document.getElementById('profileDue').innerHTML = totalDue + ' টাকা';
+            document.getElementById('sumTotalDue').textContent = totalDue + ' টাকা';
+            document.getElementById('sumRemaining').textContent = totalDue + ' টাকা';
+            document.getElementById('maxPartialAmount').textContent = totalDue;
+            document.getElementById('partialAmount').max = totalDue;
+            document.getElementById('partialAmount').value = '';
+            
+            updateTotalDue();
+        }
+
+        // ==================== ট্যাব স্যুইচ ====================
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-pane').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            if (tab === 'newBill') {
+                document.getElementById('newBillTab').classList.add('active');
+                document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            } else if (tab === 'payment') {
+                document.getElementById('paymentTab').classList.add('active');
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+                updateDisplay();
+            } else if (tab === 'bills') {
+                document.getElementById('billsTab').classList.add('active');
+                document.querySelectorAll('.tab-btn')[2].classList.add('active');
+                loadBillsList();
+            } else {
+                document.getElementById('historyTab').classList.add('active');
+                document.querySelectorAll('.tab-btn')[3].classList.add('active');
+                loadTransactions();
+            }
+        }
+
+        // ==================== পেমেন্ট মেথড সিলেক্ট ====================
+        function selectMethod(method) {
+            paymentMethod = method;
+            document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('active'));
+            document.querySelector(`.payment-method.${method}`).classList.add('active');
+            
+            const partialInput = document.getElementById('partialInput');
+            const payButton = document.getElementById('payButton');
+            
+            if (method === 'full') {
+                partialInput.style.display = 'none';
+                payButton.textContent = 'সম্পূর্ণ পরিশোধ করুন';
+            } else {
+                partialInput.style.display = 'block';
+                payButton.textContent = 'আংশিক পরিশোধ করুন';
+            }
+        }
+
+        // ==================== পেমেন্ট প্রসেস ====================
+        function processPayment() {
+            if (!currentCustomerId) return;
+            
+            const totalDue = calculateCustomerDue(currentCustomerId);
+            
+            if (totalDue === 0) { 
+                alert('কোন বাকি নেই'); 
+                return;
+            }
+            
+            if (paymentMethod === 'full') { 
+                const transaction = { 
+                    id: Date.now(), 
+                    date: getCurrentDate(), 
+                    time: new Date().toLocaleTimeString(), 
+                    customerId: currentCustomerId, 
+                    customerName: customers.find(c => c.id == currentCustomerId).name, 
+                    type: 'payment', 
+                    amount: totalDue, 
+                    description: 'সম্পূর্ণ পরিশোধ' 
+                }; 
+                transactions.push(transaction); 
+                saveTransactions();
+                
+                updateDisplay(); 
+                loadBillsList();
+                loadTransactions(); 
+                renderCustomerGrid(); 
+                alert(`✅ ${totalDue} টাকা সম্পূর্ণ পরিশোধ সফল`); 
+            } else { 
+                const amount = parseFloat(document.getElementById('partialAmount').value); 
+                if (!amount || amount <= 0) { 
+                    alert('সঠিক পরিমাণ দিন'); 
+                    return; 
+                } 
+                if (amount > totalDue) { 
+                    alert(`সর্বোচ্চ ${totalDue} টাকা পরিশোধ করতে পারবেন`); 
+                    return; 
+                } 
+                const remainingAmount = totalDue - amount; 
+                
+                const transaction = { 
+                    id: Date.now(), 
+                    date: getCurrentDate(), 
+                    time: new Date().toLocaleTimeString(), 
+                    customerId: currentCustomerId, 
+                    customerName: customers.find(c => c.id == currentCustomerId).name, 
+                    type: 'partial', 
+                    amount: amount, 
+                    remainingDue: remainingAmount, 
+                    description: `${amount} টাকা আংশিক পরিশোধ` 
+                }; 
+                transactions.push(transaction); 
+                saveTransactions();
+                
+                updateDisplay(); 
+                loadBillsList();
+                loadTransactions(); 
+                renderCustomerGrid(); 
+                document.getElementById('partialAmount').value = ''; 
+                
+                if (remainingAmount > 0) {
+                    alert(`✅ ${amount} টাকা পরিশোধ সফল। বাকি: ${remainingAmount} টাকা`);
+                } else {
+                    alert(`✅ ${amount} টাকা পরিশোধ সফল।`);
+                }
+            }
+        }
+
+        // ==================== লেনদেন ইতিহাস লোড ====================
+        function loadTransactions() {
+            const historyDiv = document.getElementById('transactionHistory');
+            const customerTransactions = transactions.filter(t => t.customerId == currentCustomerId);
+            
+            historyDiv.innerHTML = '';
+            if (customerTransactions.length === 0) {
+                historyDiv.innerHTML = '<p style="text-align:center; padding:20px;">কোন লেনদেন নেই</p>';
+                return;
+            }
+            
+            customerTransactions.sort((a, b) => new Date(b.date + ' ' + (b.time || '')) - new Date(a.date + ' ' + (a.time || '')));
+            
+            customerTransactions.forEach(t => {
+                const div = document.createElement('div');
+                div.className = `history-item ${t.type}`;
+                
+                let html = `<div style="display:flex; justify-content:space-between; margin-bottom:10px;">`;
+                html += `<span>📅 ${formatDateForDisplay(t.date)} ${t.time || ''}</span>`;
+                
+                if (t.type === 'bill') {
+                    html += `<span style="color:#e53e3e; font-weight:700;">+ ${t.amount} টাকা</span>`;
+                } else {
+                    html += `<span style="color:#48bb78; font-weight:700;">- ${t.amount} টাকা</span>`;
+                }
+                html += `</div>`;
+                
+                html += `<div>${t.description}</div>`;
+                
+                if (t.type === 'bill' && t.items) {
+                    html += `<details style="margin-top:10px;"><summary>পণ্যের বিবরণ</summary>`;
+                    t.items.forEach(item => {
+                        html += `<p style="margin-left:15px;">• ${item.name} (${item.quantity} x ${item.price}) = ${item.total} টাকা</p>`;
+                    });
+                    html += `</details>`;
+                }
+                
+                if (t.type === 'partial' && t.remainingDue !== undefined) {
+                    html += `<p style="margin-top:10px; color:#666;">পরিশোধের পর বাকি: ${t.remainingDue} টাকা</p>`;
+                }
+                
+                div.innerHTML = html;
+                historyDiv.appendChild(div);
+            });
+        }
+
+        // ==================== পণ্য গ্রিড রেন্ডার ====================
+        function renderProductGrid() {
+            const grid = document.getElementById('detailProductGrid');
+            grid.innerHTML = '';
+            
+            if (products.length === 0) {
+                grid.innerHTML = '<p style="text-align:center; padding:20px; background:#f8f9fa; border-radius:10px;">কোন পণ্য নেই। নতুন পণ্য যোগ করুন।</p>';
+                return;
+            }
+            
+            products.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'product-item';
+                div.innerHTML = `
+                    <strong>${p.name}</strong><br>
+                    <span style="font-size:0.9em; color:#666;">ডিফল্ট: ${p.price} টাকা</span><br>
+                    <input type="number" id="price_${p.id}" value="${p.price}" min="0"><br>
+                    <input type="number" id="qty_${p.id}" value="1" min="1"><br>
+                    <button class="btn" style="padding:5px 10px; font-size:12px; margin-bottom:5px;" onclick="addToBill(${p.id})">যোগ করুন</button>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        // ==================== বিলে পণ্য যোগ ====================
+        function addToBill(productId) {
+            const product = products.find(p => p.id == productId);
+            const price = parseFloat(document.getElementById(`price_${productId}`).value) || product.price;
+            const qty = parseInt(document.getElementById(`qty_${productId}`).value) || 1;
+            
+            const existing = currentBillItems.find(item => item.productId === productId);
+            if (existing) {
+                existing.quantity += qty;
+                existing.total = existing.quantity * price;
+            } else {
+                currentBillItems.push({
+                    productId, name: product.name, price, quantity: qty, total: price * qty
+                });
+            }
+            
+            renderBillTable();
+        }
+
+        // ==================== বিল টেবিল রেন্ডার ====================
+        function renderBillTable() {
+            const tbody = document.getElementById('detailBillItems');
+            tbody.innerHTML = '';
+            
+            let total = 0;
+            currentBillItems.forEach((item, i) => {
+                total += item.total;
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="padding:10px;">${item.name}</td>
+                        <td style="padding:10px; text-align:center;">${item.quantity}</td>
+                        <td style="padding:10px; text-align:center;">${item.price}</td>
+                        <td style="padding:10px; text-align:center;">${item.total}</td>
+                        <td style="padding:10px; text-align:center;"><button style="background:#fed7d7; color:#c53030; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;" onclick="removeFromBill(${i})">✖</button></td>
+                    </tr>
+                `;
+            });
+            
+            document.getElementById('detailTotalAmount').innerHTML = `মোট: ${total} টাকা`;
+        }
+
+        // ==================== বিল থেকে পণ্য সরান ====================
+        function removeFromBill(index) {
+            currentBillItems.splice(index, 1);
+            renderBillTable();
+        }
+
+        // ==================== বিল সংরক্ষণ ====================
+        function saveDetailBill() {
+            if (!currentCustomerId || currentBillItems.length === 0) {
+                alert('কমপক্ষে একটি পণ্য নির্বাচন করুন');
+                return;
+            }
+            
+            const total = currentBillItems.reduce((s, i) => s + i.total, 0);
+            const now = new Date();
+            
+            const newBill = {
+                id: Date.now(),
+                date: getCurrentDate(),
+                time: now.toLocaleTimeString(),
+                customerId: currentCustomerId,
+                customerName: customers.find(c => c.id == currentCustomerId).name,
+                type: 'bill',
+                items: [...currentBillItems],
+                amount: total,
+                description: 'নতুন বাকি'
+            };
+            
+            transactions.push(newBill);
+            saveTransactions();
+            
+            currentBillItems = [];
+            renderBillTable();
+            updateDisplay();
+            loadBillsList();
+            loadTransactions();
+            renderCustomerGrid();
+            
+            alert('✅ নতুন বাকি সংরক্ষিত হয়েছে');
+        }
+
+        // ==================== কাস্টমার ডিলিট ====================
+        function showDeleteConfirmation(id, name) {
+            customerToDelete = id;
+            document.getElementById('deleteCustomerName').innerHTML = `আপনি কি "${name}" কে মুছে ফেলতে চান?`;
+            document.getElementById('deleteCustomerModal').classList.add('show');
+        }
+        
+        function confirmDeleteCustomer() {
+            if (customerToDelete) {
+                customers = customers.filter(c => c.id !== customerToDelete);
+                transactions = transactions.filter(t => t.customerId !== customerToDelete);
+                
+                saveCustomers();
+                saveTransactions();
+                
+                renderCustomerGrid();
+                updateTotalDue();
+                updateSearchStats();
+                
+                closeModal('deleteCustomerModal');
+                alert('✅ কাস্টমার মুছে ফেলা হয়েছে');
+                
+                if (currentCustomerId === customerToDelete) {
+                    goBack();
+                }
+            }
+        }
+
+        // ==================== মডেল ফাংশন ====================
+        function showCustomerModal() {
+            document.getElementById('customerModal').classList.add('show');
+        }
+        
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+        
+        function addCustomer() {
+            const name = document.getElementById('modalCustomerName').value;
+            if (!name) {
+                alert('কাস্টমারের নাম দিন');
+                return;
+            }
+            
+            customers.push({
+                id: Date.now(),
+                name,
+                phone: document.getElementById('modalCustomerPhone').value,
+                address: document.getElementById('modalCustomerAddress').value
+            });
+            
+            saveCustomers();
+            
+            document.getElementById('modalCustomerName').value = '';
+            document.getElementById('modalCustomerPhone').value = '';
+            document.getElementById('modalCustomerAddress').value = '';
+            closeModal('customerModal');
+            renderCustomerGrid();
+            updateSearchStats();
+        }
+
+        // ==================== রিসেট ফাংশন ====================
+        function showResetModal() {
+            document.getElementById('resetModal').classList.add('show');
+        }
+        
+        function resetApp() {
+            if (currentUserId) {
+                if (confirm('আপনি কি নিশ্চিত? সব ডাটা মুছে যাবে!')) {
+                    database.ref(`users/${currentUserId}`).remove()
+                        .then(() => {
+                            customers = [];
+                            products = [];
+                            transactions = [];
+                            myDueList = [];
+                            
+                            renderCustomerGrid();
+                            renderProductGrid();
+                            updateTotalDue();
+                            updateMyDueTotal();
+                            updateSearchStats();
+                            
+                            closeModal('resetModal');
+                            alert('✅ অ্যাপ রিসেট করা হয়েছে');
+                        });
+                }
+            }
+        }
+
+        // ==================== ব্যাকআপ ফাংশন ====================
+        function exportData() {
+            const data = { 
+                customers, 
+                products, 
+                transactions, 
+                myDueList,
+                exportDate: new Date().toISOString() 
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `naium_backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            alert('✅ ব্যাকআপ ডাউনলোড হয়েছে');
+        }
+        
+        function importData() {
+            document.getElementById('importModal').classList.add('show');
+        }
+        
+        function importDataFromFile() {
+            const file = document.getElementById('importFile').files[0];
+            if (!file) {
+                alert('ফাইল সিলেক্ট করুন');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.customers) customers = data.customers;
+                    if (data.products) products = data.products;
+                    if (data.transactions) transactions = data.transactions;
+                    if (data.myDueList) myDueList = data.myDueList;
+                    
+                    saveCustomers();
+                    saveProducts();
+                    saveTransactions();
+                    saveMyDueList();
+                    
+                    renderCustomerGrid();
+                    renderProductGrid();
+                    updateTotalDue();
+                    updateMyDueTotal();
+                    updateSearchStats();
+                    
+                    closeModal('importModal');
+                    alert('✅ ডাটা রিস্টোর করা হয়েছে');
+                } catch (error) {
+                    alert('❌ ভুল ফাইল ফরম্যাট');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ==================== PDF ডাউনলোড ====================
+        async function downloadPDF() {
+            const customer = customers.find(c => c.id == currentCustomerId);
+            if (!customer) {
+                alert('কাস্টমার পাওয়া যায়নি');
+                return;
+            }
+            
+            const currentDue = calculateCustomerDue(currentCustomerId);
+            
+            const allTransactions = transactions
+                .filter(t => t.customerId == currentCustomerId)
+                .sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            let startIndex = 0;
+            let fullPaymentCount = 0;
+            
+            for (let i = allTransactions.length - 1; i >= 0; i--) {
+                if (allTransactions[i].type === 'payment') {
+                    fullPaymentCount++;
+                    if (fullPaymentCount === 2) {
+                        startIndex = i;
+                        break;
+                    }
+                }
+            }
+            
+            const selectedTransactions = allTransactions.slice(startIndex);
+            
+            function generateTransactionRows() {
+                return selectedTransactions.map(t => {
+                    const formattedDate = formatDateForDisplay(t.date);
+                    if (t.type === 'bill') {
+                        return `
+                            <tr>
+                                <td>${formattedDate}</td>
+                                <td>${t.description} ${t.items ? '(' + t.items.map(i => i.name + ' ' + i.quantity + 'x' + i.price).join(', ') + ')' : ''}</td>
+                                <td class="print-debit">${t.amount} টাকা</td>
+                            </tr>
+                        `;
+                    } else {
+                        return `
+                            <tr>
+                                <td>${formattedDate}</td>
+                                <td>${t.description}</td>
+                                <td class="print-credit">${t.amount} টাকা</td>
+                            </tr>
+                        `;
+                    }
+                }).join('');
+            }
+            
+            const customerName = customer.name.replace(/[^a-zA-Z0-9]/g, '_');
+            const dateStr = getCurrentDate().replace(/-/g, '');
+            
+            const pdfContainer = document.getElementById('pdfContainer');
+            pdfContainer.innerHTML = '';
+            
+            pdfContainer.innerHTML = `
+                <div class="print-header">
+                    <div class="shop-name">নাঈম ভূইয়া কম্পিউটার হাউস</div>
+                    <div class="shop-phone">📞 ০১৯৩৮২৮৪৮৬৬</div>
+                    <h2>বাকি বকেয়ার স্টেটমেন্ট</h2>
+                    <p>প্রিন্ট তারিখ: ${formatDateForDisplay(getCurrentDate())} | সময়: ${new Date().toLocaleTimeString('bn-BD')}</p>
+                </div>
+                
+                <div class="customer-info">
+                    <div class="customer-name-large">${customer.name}</div>
+                    <div class="customer-contact">
+                        📱 ${customer.phone || 'নম্বর নেই'} | 🏠 ${customer.address || 'ঠিকানা নেই'}
+                    </div>
+                </div>
+                
+                <div class="print-section-title">📋 লেনদেনের বিবরণ</div>
+                
+                <table class="print-table">
+                    <tbody>
+                        ${generateTransactionRows()}
+                    </tbody>
+                </table>
+                
+                <div class="current-due-box">
+                    <span class="label">বর্তমান বাকি:</span>
+                    <span class="amount">${currentDue} টাকা</span>
+                </div>
+                
+                <div class="signature-box">
+                    <div class="signature-line"></div>
+                    <p>গ্রাহকের স্বাক্ষর</p>
+                </div>
+                
+                <div class="print-footer">
+                    <p>এই সফটওয়্যারটি দ্বারা স্বয়ংক্রিয়ভাবে তৈরি | নাঈম ভূইয়া কম্পিউটার হাউস | ধন্যবাদ</p>
+                </div>
+            `;
+            
+            alert('PDF তৈরি হচ্ছে... দয়া করে অপেক্ষা করুন');
+            
+            try {
+                const canvas = await html2canvas(pdfContainer, {
+                    scale: 2,
+                    logging: false,
+                    useCORS: true,
+                    allowTaint: false,
+                    backgroundColor: '#ffffff'
+                });
+                
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+                
+                const imgData = canvas.toDataURL('image/png');
+                const imgWidth = 210;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                
+                pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight, undefined, 'FAST');
+                pdf.save(`statement_${customerName}_${dateStr}.pdf`);
+                
+                pdfContainer.innerHTML = '';
+                
+            } catch (error) {
+                console.error('PDF তৈরি করতে সমস্যা:', error);
+                alert('PDF তৈরি করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+                pdfContainer.innerHTML = '';
+            }
+        }
+
+        function toggleTotalDue() {
+            // খালি রাখা হয়েছে
+        }
+
+        // ব্যাক বাটন হ্যান্ডলিং
+        window.addEventListener('popstate', function(event) {
+            if (document.getElementById('detailPage').style.display === 'block') {
+                goBack();
+                event.preventDefault();
+            }
+        });
+        
+        history.pushState(null, null, location.href);
+    </script>
+</body>
+</html>
